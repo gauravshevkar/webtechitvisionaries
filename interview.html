@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebTech IT Visionaries — Schedule Interview</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    /* ═══ Interview-page specific styles ═══ */
+
+    body { overflow-x: hidden; }
+
+    /* ── page wrapper ── */
+    .iv-page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 100px 1rem 60px;
+      position: relative;
+    }
+
+    .iv-bg-glow {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    }
+    .iv-bg-glow::before {
+      content:''; position:absolute;
+      width:600px; height:600px;
+      background: radial-gradient(circle, rgba(168,85,247,.18) 0%, transparent 70%);
+      top:-100px; left:50%; transform:translateX(-50%);
+      animation: breathe 5s ease-in-out infinite;
+    }
+    @keyframes breathe {
+      0%,100%{transform:translateX(-50%) scale(1);}
+      50%{transform:translateX(-50%) scale(1.15);}
+    }
+
+    /* ── back link ── */
+    .iv-back {
+      position: fixed; top: 20px; left: 24px;
+      color: var(--accent); font-family:'Syne',sans-serif; font-size:.85rem;
+      text-decoration:none; display:flex; align-items:center; gap:6px;
+      z-index:200;
+      transition: gap .2s;
+    }
+    .iv-back:hover { gap:10px; }
+
+    /* ── step card ── */
+    .iv-card {
+      position: relative; z-index: 1;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 48px 48px;
+      max-width: 560px; width: 100%;
+      box-shadow: 0 0 60px rgba(0,212,255,.06);
+      animation: cardIn .6s cubic-bezier(.22,1,.36,1) both;
+    }
+    @keyframes cardIn {
+      from { opacity:0; transform:translateY(40px) scale(.97); }
+      to   { opacity:1; transform:none; }
+    }
+
+    /* ── step indicator ── */
+    .iv-steps {
+      display: flex; gap: 8px; justify-content: center; margin-bottom: 36px;
+    }
+    .iv-step {
+      width: 32px; height: 4px; border-radius: 99px;
+      background: var(--border); transition: background .3s;
+    }
+    .iv-step.done { background: var(--accent); }
+    .iv-step.active { background: var(--accent); width: 56px; }
+
+    /* ── titles ── */
+    .iv-eyebrow {
+      font-size:.75rem; letter-spacing:.12em; text-transform:uppercase;
+      color:var(--accent); font-family:'Syne',sans-serif; margin-bottom:8px;
+    }
+    .iv-title {
+      font-family:'Syne',sans-serif;
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 800; color: var(--text-primary); line-height:1.2;
+      margin-bottom: 10px;
+    }
+    .iv-sub {
+      font-size:.95rem; color:var(--text-muted); line-height:1.6;
+      margin-bottom: 28px;
+    }
+
+    /* ── form fields ── */
+    .iv-field-group { margin-bottom: 18px; }
+    .iv-field-group label {
+      display:block; font-size:.82rem; font-weight:500;
+      color:var(--text-secondary); margin-bottom:6px;
+    }
+    .iv-field-group input,
+    .iv-field-group select {
+      width: 100%; padding: 12px 16px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-size:.95rem; font-family:'DM Sans',sans-serif;
+      outline:none; transition: border-color .2s, box-shadow .2s;
+    }
+    .iv-field-group input:focus,
+    .iv-field-group select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,212,255,.12);
+    }
+    .iv-field-group select option { background: var(--bg-secondary); }
+
+    /* ── puzzle options ── */
+    .puzzle-options {
+      display: grid; grid-template-columns:1fr 1fr; gap:10px;
+      margin: 20px 0;
+    }
+    .p-opt {
+      padding: 14px 12px; border-radius: 12px;
+      border: 2px solid var(--border);
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 1rem; font-family: 'Syne', sans-serif;
+      font-weight: 600; cursor: pointer;
+      transition: border-color .2s, background .2s, transform .15s;
+      text-align: center;
+    }
+    .p-opt:hover { border-color: var(--accent); background: rgba(0,212,255,.06); transform:scale(1.03); }
+    .p-opt.selected { border-color: var(--accent); background: rgba(0,212,255,.12); }
+
+    /* ── puzzle progress bar ── */
+    .puzzle-timer-bar {
+      height: 4px; border-radius: 99px;
+      background: var(--border); margin-bottom: 20px; overflow:hidden;
+    }
+    .puzzle-timer-fill {
+      height:100%; border-radius:99px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      width: 100%; transition: width .1s linear;
+    }
+
+    /* ── loading overlay ── */
+    .loading-overlay {
+      position: fixed; inset: 0;
+      background: var(--bg-primary);
+      z-index: 500;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+    .loading-overlay.active { display:flex; }
+    .loader-ring {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      border: 4px solid var(--border);
+      border-top-color: var(--accent);
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .loader-text {
+      font-family:'Syne',sans-serif; font-size:1rem;
+      color: var(--text-secondary); letter-spacing:.06em;
+    }
+    .loader-dots::after {
+      content:''; animation: dots 1.4s steps(4, end) infinite;
+    }
+    @keyframes dots {
+      0%  {content:'';}
+      25% {content:'.';}
+      50% {content:'..';}
+      75% {content:'...';}
+    }
+
+    /* ── April Fool Screen ── */
+    .af-screen {
+      position: fixed; inset:0; z-index:600;
+      background: var(--bg-primary);
+      display: none;
+      flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 2rem;
+    }
+    .af-screen.active { display:flex; }
+
+    .af-confetti-canvas {
+      position:fixed; inset:0; pointer-events:none; z-index:601;
+    }
+
+    .af-emoji {
+      font-size: 5rem;
+      animation: bounceIn .6s cubic-bezier(.36,.07,.19,.97) both;
+      display:block; margin-bottom:16px;
+    }
+    @keyframes bounceIn {
+      0%   { transform:scale(0) rotate(-20deg); opacity:0; }
+      60%  { transform:scale(1.2) rotate(5deg); opacity:1; }
+      100% { transform:scale(1) rotate(0deg); }
+    }
+
+    .af-title {
+      font-family:'Syne',sans-serif;
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-weight: 800; line-height:1.15;
+      background: linear-gradient(135deg, #f59e0b, #ef4444, #a855f7);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: slideUp .5s .3s both;
+    }
+    .af-sub {
+      font-size: 1.15rem; color: var(--text-secondary);
+      max-width: 480px; line-height: 1.6;
+      margin: 16px auto 36px;
+      animation: slideUp .5s .5s both;
+    }
+    @keyframes slideUp {
+      from { opacity:0; transform:translateY(20px); }
+      to   { opacity:1; transform:none; }
+    }
+
+    .af-btns {
+      display:flex; gap:14px; flex-wrap:wrap; justify-content:center;
+      animation: slideUp .5s .7s both;
+    }
+
+    /* count tracker badge */
+    .fool-counter {
+      position: fixed; top: 20px; right: 20px;
+      background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.3);
+      color: #ef4444; padding: 6px 14px; border-radius:99px;
+      font-family:'Syne',sans-serif; font-size:.8rem; font-weight:600;
+      z-index:700; display:none;
+    }
+    .fool-counter.visible { display:block; }
+
+    /* floating emojis */
+    .float-emoji {
+      position:fixed; font-size:2rem; pointer-events:none; z-index:602;
+      animation: floatUp 3s ease-in forwards;
+    }
+    @keyframes floatUp {
+      0%   { opacity:1; transform:translateY(0) rotate(0deg); }
+      100% { opacity:0; transform:translateY(-80vh) rotate(360deg); }
+    }
+
+    /* ── slots grid (step 1) ── */
+    .slots-grid {
+      display: grid; grid-template-columns:1fr 1fr; gap:10px;
+      margin: 20px 0;
+    }
+    .slot-btn {
+      padding: 12px 10px; border-radius:10px;
+      border:2px solid var(--border); background:transparent;
+      color:var(--text-primary); font-family:'DM Sans',sans-serif;
+      font-size:.88rem; cursor:pointer; text-align:left;
+      display:flex; align-items:center; gap:8px;
+      transition: border-color .2s, background .2s;
+    }
+    .slot-btn i { color:var(--accent); }
+    .slot-btn:hover,.slot-btn.selected {
+      border-color:var(--accent); background:rgba(0,212,255,.07);
+    }
+
+    @media(max-width:540px){
+      .iv-card{ padding:32px 24px; }
+      .puzzle-options,.slots-grid{ grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Back link -->
+  <a href="index.html" class="iv-back">
+    <i class="fa-solid fa-arrow-left"></i> Back to Careers
+  </a>
+
+  <!-- Fool counter badge -->
+  <div class="fool-counter" id="foolCounter">
+    Fooled <span id="foolCount">0</span>× 😂
+  </div>
+
+  <!-- BG glow -->
+  <div class="iv-bg-glow"></div>
+
+  <!-- ════════════════════════════════════
+       STEP 1 — Scheduling Form
+       ════════════════════════════════════ -->
+  <div class="iv-page" id="step1">
+    <div class="iv-card">
+      <div class="iv-steps">
+        <div class="iv-step done active"></div>
+        <div class="iv-step"></div>
+        <div class="iv-step"></div>
+      </div>
+
+      <p class="iv-eyebrow">Step 1 of 3</p>
+      <h2 class="iv-title">Schedule Your Interview</h2>
+      <p class="iv-sub">Select a slot and begin your interview process. It only takes 2 minutes.</p>
+
+      <div class="iv-field-group">
+        <label>Your Full Name</label>
+        <input type="text" id="s1Name" placeholder="Aarav Sharma" />
+      </div>
+      <div class="iv-field-group">
+        <label>Email Address</label>
+        <input type="email" id="s1Email" placeholder="you@email.com" />
+      </div>
+      <div class="iv-field-group">
+        <label>Position Applying For</label>
+        <select id="s1Role">
+          <option value="">— Select a role —</option>
+          <option>Frontend Developer</option>
+          <option>Backend Developer</option>
+          <option>UI / UX Designer</option>
+          <option>DevOps Engineer</option>
+          <option>Data Analyst</option>
+        </select>
+      </div>
+
+      <p style="font-size:.82rem;color:var(--text-muted);margin-bottom:8px;">
+        <i class="fa-solid fa-calendar-days" style="color:var(--accent)"></i>
+        &nbsp;April 2026 — Available Slots
+      </p>
+      <div class="slots-grid">
+        <button class="slot-btn" onclick="selectSlot(this)">
+          <i class="fa-solid fa-clock"></i> Mon 7 Apr · 10:00 AM
+        </button>
+        <button class="slot-btn" onclick="selectSlot(this)">
+          <i class="fa-solid fa-clock"></i> Wed 9 Apr · 11:30 AM
+        </button>
+        <button class="slot-btn" onclick="selectSlot(this)">
+          <i class="fa-solid fa-clock"></i> Thu 10 Apr · 2:00 PM
+        </button>
+        <button class="slot-btn" onclick="selectSlot(this)">
+          <i class="fa-solid fa-clock"></i> Fri 11 Apr · 4:30 PM
+        </button>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="goStep2()">
+  Continue <i class="fa-solid fa-arrow-right"></i>
+</button>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       STEP 2 — Quick Puzzle
+       ════════════════════════════════════ -->
+  <!-- <div class="iv-page" id="step2" style="display:none">
+    <div class="iv-card">
+      <div class="iv-steps">
+        <div class="iv-step done"></div>
+        <div class="iv-step active done"></div>
+        <div class="iv-step"></div>
+      </div>
+
+      <p class="iv-eyebrow">Step 2 of 3 · Quick Challenge</p>
+      <h2 class="iv-title">Before We Proceed…</h2>
+      <p class="iv-sub" id="puzzleIntro">
+        Solve this quick brain-teaser to prove you're ready for the big leagues 🧠
+      </p> -->
+
+      <!-- Timer bar -->
+      <!-- <div class="puzzle-timer-bar">
+        <div class="puzzle-timer-fill" id="timerFill"></div>
+      </div> -->
+
+      <!-- Puzzle display area -->
+      <!-- <div id="puzzleArea"></div>
+
+      <button class="btn btn-primary" style="width:100%;margin-top:16px" id="submitPuzzleBtn" onclick="submitPuzzle()">
+        Submit Answer <i class="fa-solid fa-paper-plane"></i>
+      </button>
+    </div>
+  </div> -->
+
+  <!-- ════════════════════════════════════
+       LOADING OVERLAY
+       ════════════════════════════════════ -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loader-ring"></div>
+    <p class="loader-text" id="loaderMsg">
+      Evaluating your answer<span class="loader-dots"></span>
+    </p>
+  </div>
+
+  <!-- ════════════════════════════════════
+       APRIL FOOL SCREEN
+       ════════════════════════════════════ -->
+  <canvas class="af-confetti-canvas" id="confettiCanvas"></canvas>
+
+  <div class="af-screen" id="afScreen">
+    <span class="af-emoji" id="afEmoji">😂</span>
+    <h1 class="af-title">April Fool!</h1>
+    <p class="af-sub" id="afSubText">
+      There is no interview! 🎉<br />
+      We got you <em>good</em>. Better luck next time, <strong id="afName"></strong>!
+    </p>
+    <div class="af-btns">
+      <button class="btn btn-primary" onclick="tryAgain()">
+        <i class="fa-solid fa-rotate-right"></i> Try Again (if you dare)
+      </button>
+      <a href="index.html" class="btn btn-ghost">
+        <i class="fa-solid fa-house"></i> Back to Careers
+      </a>
+    </div>
+    <p style="margin-top:32px;font-size:.8rem;color:var(--text-muted)">
+      🌟 Happy April Fools' Day from the WebTech IT Visionaries Team!
+    </p>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+  // ══════════════════════════════════════════
+  //  INTERVIEW PAGE LOGIC
+  // ══════════════════════════════════════════
+
+  /* ── Slot selection ── */
+  let selectedSlot = null;
+  function selectSlot(el) {
+    document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedSlot = el.textContent.trim();
+  }
+
+  /* ── Puzzle library ── */
+  const puzzles = [
+    {
+      question: "What is <strong>5 + 3 × 2</strong>?",
+      hint: "(Follow order of operations!)",
+      type: "choice",
+      options: ["13", "16", "11", "21"],
+      answer: "11"
+    },
+    {
+      question: "Next number in the sequence:<br><strong>2, 6, 12, 20, 30, __?</strong>",
+      hint: "(Look at the differences between numbers)",
+      type: "choice",
+      options: ["36", "40", "42", "44"],
+      answer: "42"
+    },
+    {
+      question: "Which number does NOT belong?<br><strong>3 · 7 · 12 · 21 · 31</strong>",
+      hint: "(All others follow the same pattern)",
+      type: "choice",
+      options: ["3", "12", "21", "31"],
+      answer: "12"
+    }
+  ];
+
+  let currentPuzzle = null;
+  let selectedOption = null;
+  let timerInterval = null;
+  let timeLeft = 30;
+
+  /* ── Build puzzle UI ── */
+  function buildPuzzle() {
+    const idx = Math.floor(Math.random() * puzzles.length);
+    currentPuzzle = puzzles[idx];
+    selectedOption = null;
+
+    const area = document.getElementById('puzzleArea');
+    area.innerHTML = `
+      <div style="margin-bottom:8px">
+        <p style="font-size:1.15rem;color:var(--text-primary);font-weight:600;line-height:1.5">
+          ${currentPuzzle.question}
+        </p>
+        <p style="font-size:.82rem;color:var(--text-muted);margin-top:4px">${currentPuzzle.hint}</p>
+      </div>
+      <div class="puzzle-options" id="puzzleOpts">
+        ${currentPuzzle.options.map(o => `
+          <button class="p-opt" onclick="selectOpt(this,'${o}')">${o}</button>
+        `).join('')}
+      </div>
+      <p style="text-align:center;font-size:.8rem;color:var(--text-muted)" id="timerLabel">
+        <i class="fa-solid fa-clock" style="color:var(--accent)"></i>
+        &nbsp;Time remaining: <span id="timerSec">30</span>s
+      </p>
+    `;
+
+    startTimer();
+  }
+
+  function selectOpt(el, val) {
+    document.querySelectorAll('.p-opt').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedOption = val;
+  }
+
+  /* ── Timer ── */
+  function startTimer() {
+    timeLeft = 30;
+    document.getElementById('timerFill').style.width = '100%';
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      const pct = (timeLeft / 30) * 100;
+      document.getElementById('timerFill').style.width = pct + '%';
+      const sec = document.getElementById('timerSec');
+      if (sec) sec.textContent = timeLeft;
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        submitPuzzle(); // auto-submit if time runs out
+      }
+    }, 1000);
+  }
+
+  /* ── Step navigation ── */
+ function goStep2() {
+  const name  = document.getElementById('s1Name').value.trim();
+  const email = document.getElementById('s1Email').value.trim();
+  const role  = document.getElementById('s1Role').value;
+
+  if (!name || !email || !role || !selectedSlot) {
+    showToast('Please fill all fields and select a slot.', 'error');
+    return;
+  }
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(email)) {
+    showToast('Please enter a valid email.', 'error');
+    return;
+  }
+
+  // name store for prank
+  localStorage.setItem('iv_name', name);
+
+  // 🔥 IMPORTANT: Step2 skip → direct loader + prank
+  submitPuzzle();
+}
+
+  /* ── Submit + April Fool reveal ── */
+  function submitPuzzle() {
+    clearInterval(timerInterval);
+
+    // Show loading overlay for 2.5s then reveal April Fool
+    const overlay = document.getElementById('loadingOverlay');
+    const msgs = [
+      'Evaluating your answer',
+      'Cross-checking with the panel',
+      'Almost there',
+      'Confirming your slot'
+    ];
+    let mi = 0;
+    overlay.classList.add('active');
+    const msgEl = document.getElementById('loaderMsg');
+
+    const msgCycle = setInterval(() => {
+      mi = (mi + 1) % msgs.length;
+      msgEl.innerHTML = msgs[mi] + '<span class="loader-dots"></span>';
+    }, 700);
+
+    setTimeout(() => {
+      clearInterval(msgCycle);
+      overlay.classList.remove('active');
+      revealAprilFool();
+    }, 2600);
+  }
+
+  /* ── April Fool reveal ── */
+  function revealAprilFool() {
+    const name = localStorage.getItem('iv_name') || 'Friend';
+    document.getElementById('afName').textContent = name;
+
+    // Increment fool counter
+    let count = parseInt(localStorage.getItem('iv_fool_count') || '0') + 1;
+    localStorage.setItem('iv_fool_count', count);
+    document.getElementById('foolCount').textContent = count;
+    document.getElementById('foolCounter').classList.add('visible');
+
+    // Pick a funny variant message
+    const msgs = [
+      'There is no interview! 🎉<br />We got you <em>good</em>. Better luck next time, <strong id="afName2"></strong>!',
+      'You just got pranked by our AI HR bot! 🤖<br />Happy April Fools\' Day, <strong id="afName2"></strong>!',
+      'Our interview was always just a myth 🦄<br />Gotcha, <strong id="afName2"></strong>! You\'re a great sport.'
+    ];
+    const emojis = ['😂', '🤣', '😜', '🎭', '🤡'];
+
+    const sub = document.getElementById('afSubText');
+    sub.innerHTML = msgs[Math.min(count - 1, msgs.length - 1)]
+      .replace(/id="afName2"/g, '');
+    sub.innerHTML += `<br/> — ${name}!`;
+
+    document.getElementById('afEmoji').textContent =
+      emojis[Math.floor(Math.random() * emojis.length)];
+
+    document.getElementById('afScreen').classList.add('active');
+
+    // Confetti!
+    launchConfetti();
+
+    // Float emojis
+    const floaters = ['😂','🎉','🤣','🎊','😜','🥳','🤡','🎭'];
+    for (let i = 0; i < 14; i++) {
+      setTimeout(() => spawnFloatEmoji(floaters[Math.floor(Math.random()*floaters.length)]), i * 180);
+    }
+  }
+
+  function tryAgain() {
+    document.getElementById('afScreen').classList.remove('active');
+    document.getElementById('step2').style.display = 'none';
+    document.getElementById('step1').style.display = '';
+    // clear selections
+    document.getElementById('s1Name').value = '';
+    document.getElementById('s1Email').value = '';
+    document.getElementById('s1Role').value = '';
+    document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+    selectedSlot = null;
+    window.scrollTo(0,0);
+  }
+
+  /* ── Confetti canvas ── */
+  function launchConfetti() {
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const colors = ['#00d4ff','#f59e0b','#a855f7','#10b981','#ef4444','#fff'];
+    const pieces = Array.from({length:120}, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * -canvas.height,
+      w: 6 + Math.random() * 8,
+      h: 10 + Math.random() * 6,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rot: Math.random() * 360,
+      vx: (Math.random() - .5) * 3,
+      vy: 2 + Math.random() * 4,
+      vr: (Math.random() - .5) * 6,
+    }));
+
+    let frame;
+    function draw() {
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      pieces.forEach(p => {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot * Math.PI/180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        if (p.y > canvas.height) {
+          p.y = -20; p.x = Math.random() * canvas.width;
+        }
+      });
+      frame = requestAnimationFrame(draw);
+    }
+    draw();
+    // Stop after 8 seconds
+    setTimeout(() => {
+      cancelAnimationFrame(frame);
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+    }, 8000);
+  }
+
+  /* ── Floating emojis ── */
+  function spawnFloatEmoji(char) {
+    const el = document.createElement('div');
+    el.className = 'float-emoji';
+    el.textContent = char;
+    el.style.left = Math.random() * 90 + 'vw';
+    el.style.bottom = '0';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+  }
+  </script>
+</body>
+</html>
